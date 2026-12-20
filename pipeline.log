@@ -1,6 +1,6 @@
 ﻿**********************
 Windows PowerShell transcript start
-Start time: 20261221002132
+Start time: 20261221002718
 Username: DESKTOP-7717BQ9\User
 RunAs User: DESKTOP-7717BQ9\User
 Configuration Name: 
@@ -18,15 +18,11 @@ SerializationVersion: 1.1.0.1
 **********************
 Transcript started, output file is pipeline.log
 Step 1: Checking Git commit
-b5db0366caa5bd27168e466dc645e1281df1f8db
+
 Step 2: Checking Python syntax
 
 Step 3: Running pytest
-tclient` is deprecated; install `httpx2` instead.
-    from starlette.testclient import TestClient as TestClient  # noqa
 
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-==================== 13 passed, 1 warning in 1.64s ====================
 Step 4: Building Service A
 
 Building Service B
@@ -62,6 +58,9 @@ Image imported: scm-4380-service-b:1.0
 Step 8: Deploying Kubernetes services
 
 
+Restarting Kubernetes deployments
+
+
 Step 9: Verifying deployments
 
 
@@ -71,5 +70,5 @@ PIPELINE COMPLETED SUCCESSFULLY
 
 **********************
 Windows PowerShell transcript end
-End time: 20261221002213
+End time: 20261221002757
 **********************

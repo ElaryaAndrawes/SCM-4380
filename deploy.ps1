@@ -252,6 +252,18 @@ spec:
     # Step 9: Verify Rollouts
     # ======================================
 
+    Write-Host "Restarting Kubernetes deployments"
+
+    & $kubectl rollout restart deployment/service-b -n $namespace
+    if ($LASTEXITCODE -ne 0) {
+        throw "Service B restart failed"
+    }
+
+    & $kubectl rollout restart deployment/service-a -n $namespace
+    if ($LASTEXITCODE -ne 0) {
+        throw "Service A restart failed"
+    }
+
     Write-Host "Step 9: Verifying deployments"
 
     & $kubectl rollout status `
