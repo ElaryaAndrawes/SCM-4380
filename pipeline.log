@@ -1,12 +1,12 @@
 ﻿**********************
 Windows PowerShell transcript start
-Start time: 20261221002718
+Start time: 20261221010327
 Username: DESKTOP-7717BQ9\User
 RunAs User: DESKTOP-7717BQ9\User
 Configuration Name: 
 Machine: DESKTOP-7717BQ9 (Microsoft Windows NT 10.0.26300.0)
 Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\User\AppData\Local\Programs\Microsoft VS Code\b0a88f1ae0\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
-Process ID: 32132
+Process ID: 33296
 PSVersion: 5.1.26100.10248
 PSEdition: Desktop
 PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
@@ -18,11 +18,15 @@ SerializationVersion: 1.1.0.1
 **********************
 Transcript started, output file is pipeline.log
 Step 1: Checking Git commit
-
+c880a5727d3958dea50f73894702539c948cca38
 Step 2: Checking Python syntax
 
 Step 3: Running pytest
+tclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
 
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================== 36 passed, 1 warning in 3.97s ====================
 Step 4: Building Service A
 
 Building Service B
@@ -70,5 +74,5 @@ PIPELINE COMPLETED SUCCESSFULLY
 
 **********************
 Windows PowerShell transcript end
-End time: 20261221002757
+End time: 20261221010415
 **********************
