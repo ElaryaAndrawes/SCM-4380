@@ -19,6 +19,13 @@ try {
         throw "Python checks failed"
     }
 
+      Write-Host "Step 3: Running automated tests"
+
+    & $python -m pytest tests -v
+    if ($LASTEXITCODE -ne 0) {
+        throw "Automated tests failed"
+    }
+    
     Write-Host "Step 3: Building Docker images"
 
     & $docker build -t scm-4380-service-a:1.0 -f service_a/Dockerfile .
