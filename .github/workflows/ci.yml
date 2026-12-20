@@ -10,6 +10,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
+    env:
+      JWT_SECRET: "ci-testing-secret-not-for-production-4380"
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
