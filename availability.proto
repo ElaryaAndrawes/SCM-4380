@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package availability;
+
+service AvailabilityService {
+  rpc GetAvailability (AvailabilityRequest) returns (AvailabilityResponse);
+  rpc ReserveSeats (ChangeSeatsRequest) returns (AvailabilityResponse);
+  rpc ReleaseSeats (ChangeSeatsRequest) returns (AvailabilityResponse);
+  rpc AdjustSeats (AdjustSeatsRequest) returns (AvailabilityResponse);
+}
+
+message AvailabilityRequest {
+  string resource_id = 1;
+}
+
+message ChangeSeatsRequest {
+  string resource_id = 1;
+  int32 seats = 2;
+  string transaction_id = 3;
+}
+
+message AdjustSeatsRequest {
+  string resource_id = 1;
+  int32 old_seats = 2;
+  int32 new_seats = 3;
+  string transaction_id = 4;
+}
+
+message AvailabilityResponse {
+  string resource_id = 1;
+  int32 remaining_capacity = 2;
+}

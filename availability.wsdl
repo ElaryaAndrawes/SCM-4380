@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<wsdl:definitions
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:tns="http://scm-4380.training/soap"
+    targetNamespace="http://scm-4380.training/soap"
+    name="AvailabilityService">
+
+    <wsdl:types>
+        <xsd:schema
+            targetNamespace="http://scm-4380.training/soap"
+            elementFormDefault="qualified">
+
+            <xsd:element name="GetAvailability">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="resource_id"
+                                     type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="GetAvailabilityResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="remaining_capacity"
+                                     type="xsd:int"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+        </xsd:schema>
+    </wsdl:types>
+
+    <wsdl:message name="GetAvailabilityInput">
+        <wsdl:part name="parameters"
+                   element="tns:GetAvailability"/>
+    </wsdl:message>
+
+    <wsdl:message name="GetAvailabilityOutput">
+        <wsdl:part name="parameters"
+                   element="tns:GetAvailabilityResponse"/>
+    </wsdl:message>
+
+    <wsdl:portType name="AvailabilityPortType">
+        <wsdl:operation name="GetAvailability">
+            <wsdl:input message="tns:GetAvailabilityInput"/>
+            <wsdl:output message="tns:GetAvailabilityOutput"/>
+        </wsdl:operation>
+    </wsdl:portType>
+
+    <wsdl:binding
+        name="AvailabilityBinding"
+        type="tns:AvailabilityPortType">
+
+        <soap:binding
+            style="document"
+            transport="http://schemas.xmlsoap.org/soap/http"/>
+
+        <wsdl:operation name="GetAvailability">
+            <soap:operation
+                soapAction="GetAvailability"/>
+
+            <wsdl:input>
+                <soap:body use="literal"/>
+            </wsdl:input>
+
+            <wsdl:output>
+                <soap:body use="literal"/>
+            </wsdl:output>
+        </wsdl:operation>
+    </wsdl:binding>
+
+    <wsdl:service name="AvailabilityService">
+        <wsdl:port
+            name="AvailabilityPort"
+            binding="tns:AvailabilityBinding">
+
+            <soap:address
+            
+    location="http://127.0.0.1:8003/soap"/>
+        </wsdl:port>
+    </wsdl:service>
+
+</wsdl:definitions>

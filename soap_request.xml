@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope
+    xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:tns="http://scm-4380.training/soap">
+
+    <soap:Body>
+        <tns:GetAvailability>
+<tns:resource_id>INVALID-R99</tns:resource_id>
+        </tns:GetAvailability>
+    </soap:Body>
+
+</soap:Envelope>
