@@ -1,0 +1,71 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261221000702
+Username: DESKTOP-7717BQ9\User
+RunAs User: DESKTOP-7717BQ9\User
+Configuration Name: 
+Machine: DESKTOP-7717BQ9 (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\User\AppData\Local\Programs\Microsoft VS Code\b0a88f1ae0\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 20540
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is pipeline.log
+Step 1: Checking Git commit
+
+Step 2: Checking Python syntax
+
+Step 3: Running pytest
+
+Step 4: Building Service A
+
+Building Service B
+
+Step 5: Checking Kubernetes node
+
+
+Step 6: Preparing image loader
+
+
+
+Step 7: Importing Docker images
+Exporting scm-4380-service-a:1.0
+
+Copying image to loader
+
+Copying image to Kubernetes node
+
+Importing image into containerd
+
+Image imported: scm-4380-service-a:1.0
+
+Exporting scm-4380-service-b:1.0
+
+Copying image to loader
+
+Copying image to Kubernetes node
+
+Importing image into containerd
+
+Image imported: scm-4380-service-b:1.0
+
+Step 8: Deploying Kubernetes services
+
+
+Step 9: Verifying deployments
+
+
+Step 10: Kubernetes status
+
+PIPELINE COMPLETED SUCCESSFULLY
+
+**********************
+Windows PowerShell transcript end
+End time: 20261221000740
+**********************
