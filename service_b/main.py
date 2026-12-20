@@ -2,7 +2,7 @@ import grpc
 
 from fastapi import FastAPI, HTTPException
 
-from service_a.grpc_client import get_availability as grpc_get_availability
+from service_b.grpc_client import get_availability as grpc_get_availability
 
 
 app = FastAPI(
