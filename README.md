@@ -246,3 +246,60 @@ Additional automated tests and deployment verification are required.
 - Zeep documentation
 
 Implementation developed for the individual SCM practical assignment.
+## Automated Test Results
+
+Automated tests were executed using pytest 9.2.0.
+
+Results:
+- 5 tests passed
+- 1 deprecation warning
+- 0 failed tests
+
+Test command:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests -v
+```
+
+Evidence:
+- tests/test_api.py
+- test-results.log
+
+## Reset Procedure
+
+The project uses in-memory storage.
+
+A local reset script is provided:
+
+```powershell
+.\reset.ps1
+```
+
+The script restarts Service B and Service A Docker containers.
+
+Verified after reset:
+- 4380-R1: 4400 available seats
+
+The other two initial capacities are configured as:
+- 4380-R2: 4405
+- 4380-R3: 4410
+
+## Deployment Status
+
+### Docker
+- Both images built successfully.
+- Both containers started successfully.
+- gRPC communication between containers verified.
+
+### Kubernetes
+- Local kind cluster is active.
+- Namespace scm-4380 created.
+- JWT Secret created.
+- Kubernetes manifests prepared.
+- Service B Pod currently reports ErrImageNeverPull.
+- Successful Kubernetes deployment is not yet verified.
+
+### CI/CD
+- PowerShell automation script prepared.
+- Automated pytest tests passed separately.
+- Full end-to-end pipeline execution is not yet verified.
