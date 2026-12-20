@@ -63,8 +63,9 @@ Features:
 - Kubernetes (kind)
 - PowerShell Automation
 - Git and GitHub
+- pytest 9.2.0
 
-Other dependency versions are recorded in requirements.txt.
+Runtime dependency versions are recorded in requirements.txt.
 
 ## Local Setup
 
@@ -74,14 +75,21 @@ Create a virtual environment:
 py -3.12 -m venv .venv
 ```
 
-Install dependencies:
+Install runtime dependencies:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Create a local .env file containing JWT_SECRET.
-Do not commit this file.
+Install testing dependencies:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pytest httpx
+```
+
+Create a local `.env` file containing `JWT_SECRET`.
+
+Never commit `.env` to GitHub.
 
 ## Run Services Locally
 
@@ -115,19 +123,23 @@ Validation includes:
 - Issuer: scm-4380
 - Audience: scm-4380-api
 
-Generate a dummy administrator token:
+Generate a development administrator token:
 
 ```powershell
 .\.venv\Scripts\python.exe -c "from service_a.security import create_token; print(create_token('admin','admin'))"
 ```
 
-Generate a dummy user token:
+Generate a development user token:
 
 ```powershell
 .\.venv\Scripts\python.exe -c "from service_a.security import create_token; print(create_token('student','user'))"
 ```
 
-Admin users can update and delete enrolments.
+Authenticated users can create and read enrolments.
+
+Admin users can additionally update and delete enrolments.
+
+These token-generation commands are intended for local testing only.
 
 ## Docker
 
@@ -156,11 +168,28 @@ Run Service A:
 docker run -d --name service-a --network scm-4380-network -p 127.0.0.1:8010:8000 -e GRPC_SERVER=service-b:50051 --env-file .env scm-4380-service-a:1.0
 ```
 
+### Docker Verification
+
+Both Docker images were built successfully.
+
+Both containers started successfully.
+
+gRPC communication between Service A and Service B was verified.
+
+The availability query returned:
+
+```text
+4400
+```
+
 ## Kubernetes
 
-Namespace:
+### Configuration
 
-scm-4380
+- Cluster type: kind
+- Kubernetes version: v1.36.1
+- Namespace: scm-4380
+- Replicas: 1 per service
 
 Deployment files:
 
@@ -168,7 +197,11 @@ Deployment files:
 - k8s/service-a.yaml
 - k8s/service-b.yaml
 
-Apply manifests:
+The JWT_SECRET is supplied through a Kubernetes Secret.
+
+Local Docker images must be available in the Kubernetes node's containerd image store.
+
+### Apply Kubernetes Manifests
 
 ```powershell
 kubectl apply -f k8s/namespace.yaml
@@ -176,21 +209,115 @@ kubectl apply -f k8s/service-b.yaml
 kubectl apply -f k8s/service-a.yaml
 ```
 
-Check Pods:
+### Check Pods
 
 ```powershell
 kubectl get pods -n scm-4380
 ```
 
-The JWT_SECRET must be supplied through a Kubernetes Secret.
+### Verified Kubernetes Deployment
 
-Local Docker images must be loaded into the kind cluster before deployment.
+Both microservices were successfully deployed.
+
+| Service | Ready | Status |
+|---|---|---|
+| Service A | 1/1 | Running |
+| Service B | 1/1 | Running |
+
+Both Pods reported zero restarts during verification.
+
+### gRPC Communication Test
+
+Service A successfully contacted Service B inside Kubernetes.
+
+Command:
+
+```powershell
+kubectl exec -n scm-4380 deployment/service-a -- python -c "from service_a.grpc_client import get_availability; print(get_availability('4380-R1'))"
+```
+
+Initial result:
+
+```text
+4400
+```
+
+### REST API Through Kubernetes
+
+Port forwarding was configured using:
+
+```powershell
+kubectl port-forward -n scm-4380 service/service-a 8020:8000
+```
+
+Swagger was accessible at:
+
+http://127.0.0.1:8020/docs
+
+### JWT and REST Integration Test
+
+A valid JWT token was used to create an enrolment.
+
+Request:
+
+```json
+{
+  "team_name": "Team Kubernetes",
+  "course_id": "4380-R1",
+  "seats": 3
+}
+```
+
+Result:
+
+```text
+HTTP 201 Created
+```
+
+The response contained a generated UUID.
+
+### Capacity Verification
+
+Before reservation:
+
+```text
+4400
+```
+
+Seats reserved:
+
+```text
+3
+```
+
+After reservation:
+
+```text
+4397
+```
+
+This verified REST, JWT authentication and gRPC communication inside Kubernetes.
+
+### Kubernetes Limitations
+
+Images were manually imported into the Kubernetes node using containerd.
+
+Automated image loading is not yet implemented in the deployment pipeline.
 
 ## CI/CD
 
 Automation script:
 
-deploy.ps1
+`deploy.ps1`
+
+The script includes:
+
+1. Git commit verification
+2. Python syntax checks
+3. Automated pytest execution
+4. Docker image builds
+5. Kubernetes manifest application
+6. Kubernetes rollout verification
 
 Run using PowerShell:
 
@@ -198,13 +325,56 @@ Run using PowerShell:
 .\deploy.ps1
 ```
 
-The current automation script performs Python syntax checks, Docker builds and Kubernetes manifest application.
+### CI/CD Status
 
-Full automated tests, image loading and deployment verification are still being completed.
+The PowerShell script passed syntax validation.
 
-## Testing
+Automated pytest tests passed independently.
 
-Tests performed during development:
+Docker image builds and Kubernetes deployment were verified manually.
+
+Full end-to-end pipeline execution is not yet verified.
+
+Automated loading of Docker images into the kind cluster remains to be implemented.
+
+## Automated Testing
+
+Testing framework:
+
+- pytest 9.2.0
+- FastAPI TestClient
+- httpx
+
+Run tests:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests -v
+```
+
+### Automated Test Results
+
+```text
+5 passed
+1 deprecation warning
+0 failed
+```
+
+Tests include:
+
+1. Missing JWT returns HTTP 401.
+2. Invalid JWT returns HTTP 401.
+3. Non-admin PUT returns HTTP 403.
+4. Admin GET returns HTTP 200.
+5. More than five seats returns HTTP 422.
+
+Evidence:
+
+- tests/test_api.py
+- test-results.log
+
+### Manual Integration Tests
+
+The following operations were tested:
 
 - REST POST, GET, PUT and DELETE
 - Duplicate enrolment rejection
@@ -212,29 +382,60 @@ Tests performed during development:
 - Duplicate cancellation rejection
 - gRPC failure returning HTTP 503
 - SOAP response and SOAP Fault
-- WSDL validation with Zeep
+- WSDL validation using Zeep
 - WebSocket created, updated and deleted notifications
-- JWT missing and invalid token rejection
-- HTTP 403 for non-admin update
-- Admin operations
+- JWT authentication and admin authorization
+- Docker container communication
+- Kubernetes gRPC communication
+- Kubernetes REST POST with JWT
 
-Additional automated tests and deployment verification are required.
+Additional automated integration and failure tests are recommended.
+
+## Reset Procedure
+
+The system currently uses in-memory storage.
+
+A local reset script is provided:
+
+```powershell
+.\reset.ps1
+```
+
+The script restarts the Service B and Service A Docker containers.
+
+Verified after reset:
+
+```text
+4380-R1: 4400 available seats
+```
+
+Other configured initial capacities:
+
+```text
+4380-R2: 4405
+4380-R3: 4410
+```
+
+The reset script applies to the local Docker containers, not Kubernetes Pods.
 
 ## Known Limitations
 
-- In-memory storage resets on service restart.
+- In-memory data is lost when services restart.
 - Service B REST and gRPC availability currently use separate in-memory state.
-- Course changes during PUT are not supported.
-- Kubernetes image loading and successful Pod startup are not yet verified.
-- The CI/CD pipeline requires further testing.
+- Changing courses during PUT is not supported.
+- Kubernetes images require manual import into containerd.
+- Full CI/CD pipeline execution is not yet verified.
+- Automated test coverage is incomplete.
+- Local development gRPC uses an insecure channel.
 
 ## Security Notes
 
 - Use dummy accounts and data.
-- Never commit .env or JWT secrets.
+- Never commit `.env` or JWT secrets.
 - REST and WebSocket use JWT authentication.
-- SOAP and gRPC are intended for isolated local development only.
+- SOAP and gRPC are intended for isolated development environments.
 - Do not expose development services publicly.
+- Development token generation is not a production authentication system.
 
 ## External References
 
@@ -246,60 +447,3 @@ Additional automated tests and deployment verification are required.
 - Zeep documentation
 
 Implementation developed for the individual SCM practical assignment.
-## Automated Test Results
-
-Automated tests were executed using pytest 9.2.0.
-
-Results:
-- 5 tests passed
-- 1 deprecation warning
-- 0 failed tests
-
-Test command:
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest tests -v
-```
-
-Evidence:
-- tests/test_api.py
-- test-results.log
-
-## Reset Procedure
-
-The project uses in-memory storage.
-
-A local reset script is provided:
-
-```powershell
-.\reset.ps1
-```
-
-The script restarts Service B and Service A Docker containers.
-
-Verified after reset:
-- 4380-R1: 4400 available seats
-
-The other two initial capacities are configured as:
-- 4380-R2: 4405
-- 4380-R3: 4410
-
-## Deployment Status
-
-### Docker
-- Both images built successfully.
-- Both containers started successfully.
-- gRPC communication between containers verified.
-
-### Kubernetes
-- Local kind cluster is active.
-- Namespace scm-4380 created.
-- JWT Secret created.
-- Kubernetes manifests prepared.
-- Service B Pod currently reports ErrImageNeverPull.
-- Successful Kubernetes deployment is not yet verified.
-
-### CI/CD
-- PowerShell automation script prepared.
-- Automated pytest tests passed separately.
-- Full end-to-end pipeline execution is not yet verified.
