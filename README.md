@@ -354,7 +354,7 @@ Run tests:
 ### Automated Test Results
 
 ```text
-5 passed
+13 passed
 1 deprecation warning
 0 failed
 ```
