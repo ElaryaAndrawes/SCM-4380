@@ -1,0 +1,15 @@
+{
+  "assignment_number": 4380,
+  "project": "Training Management System",
+  "namespace": "scm-4380",
+  "initial_capacity": 4400,
+  "resources": {
+    "4380-R1": 4400,
+    "4380-R2": 4405,
+    "4380-R3": 4410
+  },
+  "business_rule": {
+    "max_seats_per_enrolment": 5,
+    "max_active_enrolments_per_team_per_course": 1
+  }
+}

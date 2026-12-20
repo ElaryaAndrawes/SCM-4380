@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-a
+  namespace: scm-4380
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-a
+  template:
+    metadata:
+      labels:
+        app: service-a
+    spec:
+      containers:
+        - name: service-a
+          image: scm-4380-service-a:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          env:
+            - name: GRPC_SERVER
+              value: "service-b:50051"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: scm-4380-secret
+                  key: JWT_SECRET
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-a
+  namespace: scm-4380
+spec:
+  selector:
+    app: service-a
+  ports:
+    - port: 8000
+      targetPort: 8000

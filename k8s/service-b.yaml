@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-b
+  namespace: scm-4380
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-b
+  template:
+    metadata:
+      labels:
+        app: service-b
+    spec:
+      containers:
+        - name: service-b
+          image: scm-4380-service-b:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 50051
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-b
+  namespace: scm-4380
+spec:
+  selector:
+    app: service-b
+  ports:
+    - port: 50051
+      targetPort: 50051
