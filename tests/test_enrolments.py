@@ -10,12 +10,6 @@ from service_a.security import create_token
 
 client = TestClient(app)
 
-TOKEN = create_token("admin", "admin")
-
-HEADERS = {
-    "Authorization": f"Bearer {TOKEN}"
-}
-
 
 @pytest.fixture(autouse=True)
 def clear_enrolments():
@@ -24,16 +18,37 @@ def clear_enrolments():
     enrolments.clear()
 
 
-def test_create_enrolment():
-    with patch("service_a.main.reserve_seats", return_value=4397):
+@pytest.fixture
+def headers():
+    token = create_token("admin", "admin")
+    return {"Authorization": f"Bearer {token}"}
+
+
+def sample_enrolment(seats=3):
+    return {
+        "team_name": "Test Team",
+        "course_id": "4380-R1",
+        "seats": seats
+    }
+
+
+def grpc_unavailable_error():
+    error = grpc.RpcError()
+    error.code = lambda: grpc.StatusCode.UNAVAILABLE
+    return error
+
+
+# Test 1: Create enrolment
+def test_create_enrolment(headers):
+
+    with patch(
+        "service_a.main.reserve_seats",
+        return_value=4397
+    ):
         response = client.post(
             "/enrolments",
-            headers=HEADERS,
-            json={
-                "team_name": "Test Team",
-                "course_id": "4380-R1",
-                "seats": 3
-            }
+            headers=headers,
+            json=sample_enrolment()
         )
 
     assert response.status_code == 201
@@ -41,105 +56,171 @@ def test_create_enrolment():
     assert "id" in response.json()
 
 
-def test_duplicate_enrolment():
-    with patch("service_a.main.reserve_seats", return_value=4397):
-        data = {
-            "team_name": "Test Team",
-            "course_id": "4380-R1",
-            "seats": 3
-        }
+# Test 2: Duplicate enrolment
+def test_duplicate_enrolment(headers):
 
+    with patch(
+        "service_a.main.reserve_seats",
+        return_value=4397
+    ):
         first = client.post(
             "/enrolments",
-            headers=HEADERS,
-            json=data
+            headers=headers,
+            json=sample_enrolment()
         )
 
         second = client.post(
             "/enrolments",
-            headers=HEADERS,
-            json=data
+            headers=headers,
+            json=sample_enrolment()
         )
 
     assert first.status_code == 201
     assert second.status_code == 409
 
 
-def test_update_enrolment():
+# Test 3: Update enrolment
+def test_update_enrolment(headers):
+
     with (
         patch("service_a.main.reserve_seats", return_value=4397),
         patch("service_a.main.adjust_seats", return_value=4395)
     ):
         created = client.post(
             "/enrolments",
-            headers=HEADERS,
-            json={
-                "team_name": "Test Team",
-                "course_id": "4380-R1",
-                "seats": 3
-            }
+            headers=headers,
+            json=sample_enrolment()
         )
+
+        assert created.status_code == 201
 
         enrolment_id = created.json()["id"]
 
         response = client.put(
             f"/enrolments/{enrolment_id}",
-            headers=HEADERS,
-            json={
-                "team_name": "Test Team",
-                "course_id": "4380-R1",
-                "seats": 5
-            }
+            headers=headers,
+            json=sample_enrolment(seats=5)
         )
 
     assert response.status_code == 200
     assert response.json()["seats"] == 5
 
 
-def test_delete_enrolment():
+# Test 4: Delete enrolment
+def test_delete_enrolment(headers):
+
     with (
         patch("service_a.main.reserve_seats", return_value=4397),
         patch("service_a.main.release_seats", return_value=4400)
     ):
         created = client.post(
             "/enrolments",
-            headers=HEADERS,
-            json={
-                "team_name": "Test Team",
-                "course_id": "4380-R1",
-                "seats": 3
-            }
+            headers=headers,
+            json=sample_enrolment()
         )
+
+        assert created.status_code == 201
 
         enrolment_id = created.json()["id"]
 
         response = client.delete(
             f"/enrolments/{enrolment_id}",
-            headers=HEADERS
+            headers=headers
         )
 
     assert response.status_code == 200
     assert enrolment_id not in enrolments
 
 
-def test_grpc_failure_does_not_save():
-
-    error = grpc.RpcError()
-    error.code = lambda: grpc.StatusCode.UNAVAILABLE
+# Test 5: gRPC reservation failure
+def test_grpc_failure_does_not_save(headers):
 
     with patch(
         "service_a.main.reserve_seats",
-        side_effect=error
+        side_effect=grpc_unavailable_error()
     ):
         response = client.post(
             "/enrolments",
-            headers=HEADERS,
-            json={
-                "team_name": "Failure Test",
-                "course_id": "4380-R1",
-                "seats": 2
-            }
+            headers=headers,
+            json=sample_enrolment(seats=2)
         )
 
     assert response.status_code == 503
     assert len(enrolments) == 0
+
+
+# Test 6: gRPC update failure
+def test_update_grpc_failure(headers):
+
+    enrolments["test-update-id"] = {
+        "id": "test-update-id",
+        "team_name": "Test Team",
+        "course_id": "4380-R1",
+        "seats": 3
+    }
+
+    with patch(
+        "service_a.main.adjust_seats",
+        side_effect=grpc_unavailable_error()
+    ):
+        response = client.put(
+            "/enrolments/test-update-id",
+            headers=headers,
+            json=sample_enrolment(seats=5)
+        )
+
+    assert response.status_code == 503
+    assert enrolments["test-update-id"]["seats"] == 3
+
+
+# Test 7: gRPC delete failure
+def test_delete_grpc_failure(headers):
+
+    enrolments["test-delete-id"] = {
+        "id": "test-delete-id",
+        "team_name": "Test Team",
+        "course_id": "4380-R1",
+        "seats": 3
+    }
+
+    with patch(
+        "service_a.main.release_seats",
+        side_effect=grpc_unavailable_error()
+    ):
+        response = client.delete(
+            "/enrolments/test-delete-id",
+            headers=headers
+        )
+
+    assert response.status_code == 503
+    assert "test-delete-id" in enrolments
+
+
+# Test 8: Prevent duplicate cancellation
+def test_duplicate_delete(headers):
+
+    enrolments["test-duplicate-id"] = {
+        "id": "test-duplicate-id",
+        "team_name": "Test Team",
+        "course_id": "4380-R1",
+        "seats": 3
+    }
+
+    with patch(
+        "service_a.main.release_seats",
+        return_value=4400
+    ) as mock_release:
+
+        first = client.delete(
+            "/enrolments/test-duplicate-id",
+            headers=headers
+        )
+
+        second = client.delete(
+            "/enrolments/test-duplicate-id",
+            headers=headers
+        )
+
+    assert first.status_code == 200
+    assert second.status_code == 404
+    assert mock_release.call_count == 1
